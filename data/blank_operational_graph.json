@@ -1,0 +1,11 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "graph_kind": "empty_operational_graph",
+    "data_boundary": "no_customer_data",
+    "note": "Production-safe empty graph. Populate only with reviewed public evidence or an explicitly authorised tenant dataset."
+  },
+  "nodes": [],
+  "edges": [],
+  "evidence": []
+}

@@ -1,0 +1,15 @@
+# Development-only values. Never commit a real .dev.vars file.
+# Create the Access for SaaS OIDC app before filling these fields.
+ACCESS_CLIENT_ID=
+ACCESS_CLIENT_SECRET=
+ACCESS_AUTHORIZATION_URL=
+ACCESS_TOKEN_URL=
+ACCESS_JWKS_URL=
+ACCESS_ISSUER=
+OAUTH_STATE_SIGNING_SECRET=
+GATEWAY_CORE_SHARED_SECRET=
+CORE_ORIGIN=https://core-mcp.example.com
+CORE_ACCESS_CLIENT_ID=
+CORE_ACCESS_CLIENT_SECRET=
+# Example: {"users":{"you@example.com":{"tenant_id":"portfolio","scopes":["evidence.read","scenario.run"]}}}
+AUTHZ_POLICY_JSON=

@@ -1,0 +1,18 @@
+# Plugin portability and access control: pilot audit
+
+Verification date: 2026-09-23. The phrase "GitHub Plugin Management Consensus" does not by itself identify a single verifiable standard. To avoid inventing a certification, this review checks the repository against the closest official sources: [Agent Plugins 1.0 as announced by GitHub](https://github.blog/changelog/2026-08-12-agent-plugins-1-0-in-vs-code-copilot-cli-and-the-copilot-app/), the [GitHub Copilot plugin structure](https://docs.github.com/en/copilot/concepts/agents/about-plugins), its [enterprise controls](https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/enterprise/plugin-standards) and the [July 2026 MCP authorization security considerations](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2026-07-28/basic/authorization/security-considerations.mdx). This is a **compatibility audit**, not a claim of conformance or a request for publication.
+
+| Requirement / practice | Verified status in this repository | Consequence |
+|---|---|---|
+| Own MCP with identity and permissions on the server | There is an OAuth gateway, email allowlist, scopes and a private core; signed access tests. | Authorization resides in the service, not in the conversation or in the plugin name. |
+| Local Claude Code | `.mcp.json` exists for development execution over `stdio`. | It is not a portable Agent Plugins 1.0 package. |
+| Agent Plugins 1.0 | There is no `plugin.json` with `$schema` and no `mcp.json` in a plugin folder. | **Not yet conformant as an Agent Plugins 1.0 package.** This does not prevent use of the already installed Claude connector. |
+| GitHub installation and governance | There is no marketplace and no enterprise `managed-settings.json`. | Do not claim that GitHub distributes or installs the product automatically. Enterprise controls belong to the plans/organizations that configure them. |
+| Identity when switching clients | Gateway roles are centralized; each client needs its own authorization and OAuth tests. | Installing a plugin does not authorize any email address or broaden an old token. |
+| 2026 MCP OAuth security | There are tests for PKCE, anonymous denial and per-role limits; an independent conformance test of all requirements in the 2026-07-28 revision is missing, including `resource`/audience and mix-up protection. | Do not declare full conformance until protocol tests are added and the client/server library version is reviewed. |
+
+## Decision for the private pilot
+
+Keep the private HTTPS connector and the local `.mcp.json`: both serve the current clients without opening up public distribution. An Agent Plugins 1.0 package could be useful later for Codex/Copilot/Claude Code **if** each client demonstrates that it interprets the package's remote `mcp.json` and performs OAuth with the gateway. The package would contain only metadata and URLs, never tokens, keys, customer email addresses or access to corporate files. It would be necessary to validate `plugin.json` against the official schema, test installation from a private repository in the chosen clients, and separate the package lifecycle from the server's permission policy.
+
+A public marketplace or directory is **not** a necessary step for the pilot to deliver value. Before either of those routes, it would take a legal/license review, privacy documentation, source availability, a support contact, tests with several authorized users and a revocation process. GitHub recommends combining the plugin policy with MCP server allowlists; client-side installation alone is no substitute for gateway control.

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "queries": [
+    {
+      "query_id": "example_legal_identity",
+      "source_id": "gleif",
+      "parameters": {
+        "name": "Example Logistics Operator",
+        "country": "DK",
+        "limit": 5
+      },
+      "interval_hours": 720,
+      "purpose": "Monitor the public legal-entity identity of an international logistics operator; not a supplier qualification."
+    }
+  ]
+}

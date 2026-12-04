@@ -1,0 +1,112 @@
+{
+  "evidence": [
+    {
+      "evidence_id": "ev_supplier_cn",
+      "source_url": "https://example.invalid/demo/company-cn",
+      "source_type": "company_claim",
+      "retrieved_at": "2026-09-22",
+      "evidence_span": "Demo record: manufacturer of stamped metal components",
+      "confidence": 0.6
+    },
+    {
+      "evidence_id": "ev_supplier_vn",
+      "source_url": "https://example.invalid/demo/company-vn",
+      "source_type": "company_claim",
+      "retrieved_at": "2026-09-22",
+      "evidence_span": "Demo record: manufacturer of stamped metal components",
+      "confidence": 0.6
+    },
+    {
+      "evidence_id": "ev_port",
+      "source_url": "https://example.invalid/demo/port",
+      "source_type": "public_signal",
+      "retrieved_at": "2026-09-22",
+      "evidence_span": "Demo record: route connectivity signal",
+      "confidence": 0.4
+    }
+  ],
+  "nodes": [
+    {
+      "node_id": "supplier_cn_001",
+      "node_type": "supplier",
+      "name": "Demo Metal Components China",
+      "attributes": {
+        "legal_name": "Demo Metal Components China Co.",
+        "country": "China",
+        "site": "Suzhou",
+        "capability": "stamped metal components"
+      },
+      "evidence_ids": ["ev_supplier_cn"]
+    },
+    {
+      "node_id": "supplier_vn_001",
+      "node_type": "supplier",
+      "name": "Demo Metal Components Country B",
+      "attributes": {
+        "legal_name": "Demo Metal Components Country B Ltd.",
+        "country": "Country B",
+        "site": "Site B",
+        "capability": "stamped metal components"
+      },
+      "evidence_ids": ["ev_supplier_vn"]
+    },
+    {
+      "node_id": "cap_stamping",
+      "node_type": "capability",
+      "name": "stamped metal components"
+    },
+    {
+      "node_id": "port_shanghai",
+      "node_type": "port",
+      "name": "Shanghai Demo Port"
+    },
+    {
+      "node_id": "port_b",
+      "node_type": "port",
+      "name": "Demo Port B",
+      "evidence_ids": ["ev_port"]
+    },
+    {
+      "node_id": "customer_eu_001",
+      "node_type": "customer",
+      "name": "Demo EU Industrial Customer"
+    }
+  ],
+  "edges": [
+    {
+      "source": "supplier_cn_001",
+      "relation": "has_capability",
+      "target": "cap_stamping"
+    },
+    {
+      "source": "supplier_vn_001",
+      "relation": "has_capability",
+      "target": "cap_stamping"
+    },
+    {
+      "source": "supplier_cn_001",
+      "relation": "shipped_through",
+      "target": "port_shanghai",
+      "attributes": {"transmission": 0.8}
+    },
+    {
+      "source": "supplier_vn_001",
+      "relation": "shipped_through",
+      "target": "port_b",
+      "attributes": {"transmission": 0.7}
+    },
+    {
+      "source": "supplier_cn_001",
+      "relation": "supplies_to",
+      "target": "customer_eu_001",
+      "attributes": {"transmission": 0.75}
+    },
+    {
+      "source": "supplier_vn_001",
+      "relation": "supplies_to",
+      "target": "customer_eu_001",
+      "attributes": {"transmission": 0.65}
+    }
+  ]
+}
+

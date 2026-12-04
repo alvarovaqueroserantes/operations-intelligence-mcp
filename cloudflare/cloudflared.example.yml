@@ -1,0 +1,10 @@
+# Alternative to the token-managed Tunnel shown in docker-compose.example.yml.
+# Replace placeholders outside version control and create the Access Application
+# in the Cloudflare dashboard before exposing the hostname.
+tunnel: <TUNNEL-UUID>
+credentials-file: /etc/cloudflared/<TUNNEL-UUID>.json
+
+ingress:
+  - hostname: core-mcp.example.com
+    service: http://operations-intelligence-core:8000
+  - service: http_status:404

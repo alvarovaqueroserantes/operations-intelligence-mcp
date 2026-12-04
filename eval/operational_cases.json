@@ -1,0 +1,192 @@
+[
+  {
+    "case_id": "cost-purchase-only-is-not-final-quote",
+    "operation": "landed_cost",
+    "inputs": {"scenario": {"purchase": 20, "quantity": 2}},
+    "expected_fields": {"total": 20.0, "unit_landed_cost": 10.0, "cost_scope": "provided_components_only", "missing_inputs": ["freight", "duty"]}
+  },
+  {
+    "case_id": "cost-explicit-freight-duty",
+    "operation": "landed_cost",
+    "inputs": {"scenario": {"unit_price": 10, "quantity": 2, "freight": 5, "duty": 2}},
+    "expected_fields": {"total": 27.0, "unit_landed_cost": 13.5, "purchase_basis": "unit_price", "missing_inputs": []}
+  },
+  {
+    "case_id": "cost-negative-component-rejected",
+    "operation": "landed_cost",
+    "inputs": {"scenario": {"purchase": 20, "quantity": 2, "freight": -1}},
+    "expected_error": {"type": "ValueError", "contains": "non-negative"}
+  },
+  {
+    "case_id": "cost-ambiguous-purchase-basis-rejected",
+    "operation": "landed_cost",
+    "inputs": {"scenario": {"purchase": 20, "unit_price": 10, "quantity": 2}},
+    "expected_error": {"type": "ValueError", "contains": "either purchase"}
+  },
+  {
+    "case_id": "cost-sensitivity-boundary",
+    "operation": "sensitivity_analysis",
+    "inputs": {"base_scenario": {"purchase": 100, "quantity": 10}, "variables": {"freight": [10, 20], "duty": [0, 10]}},
+    "expected_fields": {"range": 2.0, "best_case.unit_landed_cost": 11.0, "worst_case.unit_landed_cost": 13.0, "status": "scenario_only_human_review_required"}
+  },
+  {
+    "case_id": "sourcing-lowest-price-is-not-approval",
+    "operation": "compare_sourcing_options",
+    "inputs": {"options": [{"option_id": "china", "country": "China", "scenario": {"purchase": 100, "quantity": 10, "freight": 20, "duty": 10}}, {"option_id": "countryb", "country": "Country B", "scenario": {"purchase": 105, "quantity": 10, "freight": 10, "duty": 5}}]},
+    "expected_fields": {"lowest_scenario_cost": "countryb", "decision_status": "human_review_required", "options.0.unit_landed_cost": 12.0}
+  },
+  {
+    "case_id": "stock-below-reorder-point",
+    "operation": "inventory_policy",
+    "inputs": {"daily_demand": [10, 10, 10, 10], "lead_time_days": 5, "current_stock": 49},
+    "expected_fields": {"lead_time_demand": 50.0, "safety_stock": 0.0, "reorder_point": 50.0, "recommended_action": "replenishment_review_now", "decision_status": "scenario_human_review_required"}
+  },
+  {
+    "case_id": "stock-with-variability-and-adequate-position",
+    "operation": "inventory_policy",
+    "inputs": {"daily_demand": [10, 20], "lead_time_days": 1, "current_stock": 100},
+    "expected_fields": {"observations": 2, "average_daily_demand": 15.0, "recommended_action": "monitor_stock_position"}
+  },
+  {
+    "case_id": "stock-negative-demand-rejected",
+    "operation": "inventory_policy",
+    "inputs": {"daily_demand": [10, -2], "lead_time_days": 5},
+    "expected_error": {"type": "ValueError", "contains": "daily_demand"}
+  },
+  {
+    "case_id": "stockout-variable-lead-time-exposure",
+    "operation": "stockout_exposure",
+    "inputs": {"daily_demand": [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], "observed_lead_times_days": [2, 2, 3, 3, 3], "usable_stock_units": 5, "target_cycle_service_level": 0.8},
+    "expected_fields": {"scenario_count": 132, "observed_scenario_stockout_share": 0.6, "minimum_usable_stock_for_target_units": 6.0, "additional_stock_to_target_units": 1.0, "decision_status": "scenario_human_review_required"}
+  },
+  {
+    "case_id": "stockout-sparse-history-withholds-target",
+    "operation": "stockout_exposure",
+    "inputs": {"daily_demand": [0, 4], "observed_lead_times_days": [1, 1, 2], "usable_stock_units": 0, "target_cycle_service_level": 0.75},
+    "expected_fields": {"decision_status": "needs_evidence", "observed_scenario_stockout_share": 0.666667, "minimum_usable_stock_for_target_units": null}
+  },
+  {
+    "case_id": "stockout-incomplete-history-no-fabricated-window",
+    "operation": "stockout_exposure",
+    "inputs": {"daily_demand": [2, 2], "observed_lead_times_days": [3], "usable_stock_units": 1},
+    "expected_fields": {"decision_status": "needs_evidence", "scenario_count": 0, "observed_scenario_stockout_share": null}
+  },
+  {
+    "case_id": "purchase-order-exception-queue",
+    "operation": "prioritize_purchase_orders",
+    "inputs": {"as_of": "2026-09-23", "orders": [{"purchase_order_id": "PO-1", "promised_date": "2026-09-20"}, {"purchase_order_id": "PO-2"}, {"purchase_order_id": "PO-3", "status": "delivered"}, {"purchase_order_id": "PO-4", "promised_date": "2026-09-25"}]},
+    "expected_fields": {"open_orders_assessed": 3, "counts_by_priority.critical": 2, "counts_by_priority.high": 1, "exceptions.0.purchase_order_id": "PO-1", "exceptions.1.reason": "missing_promised_date"}
+  },
+  {
+    "case_id": "3pl-denominator-and-incident-guardrail",
+    "operation": "calculate_3pl_scorecard",
+    "inputs": {"orders": [{"on_time": true, "in_full": true}, {"on_time": false, "in_full": true}, {}], "inventory_records": [{"expected_quantity": 10, "counted_quantity": 10}, {"expected_quantity": 10, "counted_quantity": 9}, {}], "incidents": [{"severity": "high"}]},
+    "expected_fields": {"metrics.otif": 0.5, "metrics.inventory_accuracy": 0.5, "denominators.eligible_orders": 2, "denominators.inventory_records": 2, "missing_data.orders_without_complete_otif_flags": 1, "missing_data.inventory_records_without_reconcilable_counts": 1, "guardrails.high_or_critical_incidents": "attention"}
+  },
+  {
+    "case_id": "3pl-empty-data-needs-evidence",
+    "operation": "calculate_3pl_scorecard",
+    "inputs": {"orders": [], "inventory_records": [], "incidents": []},
+    "expected_fields": {"metrics.otif": null, "metrics.inventory_accuracy": null, "guardrails.otif": "missing_data", "guardrails.inventory_accuracy": "missing_data"}
+  },
+  {
+    "case_id": "temperature-excursion-human-qa-owner",
+    "operation": "incident_playbook",
+    "inputs": {"incident_type": "temperature_excursion"},
+    "expected_fields": {"incident_type": "temperature_excursion", "decision_status": "human_owner_required"}
+  },
+  {
+    "case_id": "unknown-incident-rejected",
+    "operation": "incident_playbook",
+    "inputs": {"incident_type": "unknown_incident"},
+    "expected_error": {"type": "ValueError", "contains": "Unsupported incident_type"}
+  },
+  {
+    "case_id": "po-stock-shortfall-is-quantified-not-approved",
+    "operation": "po_inventory_exposure",
+    "inputs": {"as_of": "2026-09-23", "purchase_orders": [{"purchase_order_id": "PO-1", "item_id": "A", "promised_date": "2026-09-30", "status": "open", "_provenance": {"row": 1}}], "inventory": [{"item_id": "A", "current_stock": 10, "daily_demand": "3,3,3", "_provenance": {"row": 1}}]},
+    "expected_fields": {"result.matched_skus_assessed": 1, "result.skus_with_critical_or_high_priority": 1, "result.items.0.estimated_shortfall_units": 11.0, "result.items.0.priority": "high", "result.items.0.source_rows.inventory.row": 1, "decision_brief.status": "needs_evidence"}
+  },
+  {
+    "case_id": "po-stock-duplicate-snapshot-needs-evidence",
+    "operation": "po_inventory_exposure",
+    "inputs": {"as_of": "2026-09-23", "purchase_orders": [{"purchase_order_id": "PO-1", "item_id": "A", "promised_date": "2026-09-30", "status": "open"}], "inventory": [{"item_id": "A", "current_stock": 10, "daily_demand": "3,3"}, {"item_id": "A", "current_stock": 20, "daily_demand": "3,3"}]},
+    "expected_fields": {"result.matched_skus_assessed": 0, "result.duplicate_inventory_skus.0": "A", "decision_brief.status": "needs_evidence"}
+  },
+  {
+    "case_id": "po-stock-invalid-date-is-not-an-eta",
+    "operation": "po_inventory_exposure",
+    "inputs": {"as_of": "2026-09-23", "purchase_orders": [{"purchase_order_id": "PO-1", "item_id": "A", "promised_date": "soon", "status": "open"}], "inventory": [{"item_id": "A", "current_stock": 10, "daily_demand": "3,3"}]},
+    "expected_fields": {"result.matched_skus_assessed": 0, "decision_brief.status": "needs_evidence", "decision_brief.data_gaps.2": "no open PO with SKU and valid promised date", "decision_brief.data_gaps.3": "open PO rows without a valid ISO promised_date"}
+  },
+  {
+    "case_id": "daily-operations-private-brief-preserves-gaps-and-actions",
+    "operation": "daily_operations_brief",
+    "inputs": {
+      "as_of": "2026-09-23",
+      "purchase_orders": [{"purchase_order_id": "PO-1", "item_id": "A", "promised_date": "2026-09-30", "status": "open", "_provenance": {"row": 1}}],
+      "inventory": [{"item_id": "A", "current_stock": 10, "daily_demand": "3,3,3", "snapshot_date": "2026-09-23", "_provenance": {"row": 1}}],
+      "three_pl": [{"on_time": false, "in_full": true, "event_date": "2026-09-22", "_provenance": {"row": 1}}, {"expected_quantity": 10, "counted_quantity": 9, "event_date": "2026-09-22", "_provenance": {"row": 2}}]
+    },
+    "expected_fields": {
+      "metrics.critical_or_high_stock_skus": 1,
+      "metrics.three_pl_otif": 0.0,
+      "action_queue.0.reason": "possible_stockout_before_first_promised_receipt",
+      "decision_brief.status": "needs_evidence",
+      "decision_brief.data_boundary": "tenant_private_only"
+    }
+  },
+  {
+    "case_id": "shipment-exceptions-quantify-observed-delay-not-predict-eta",
+    "operation": "shipment_exception_triage",
+    "inputs": {
+      "as_of": "2026-09-23",
+      "stale_after_days": 2,
+      "records": [
+        {"shipment_id": "S-1", "shipment_status": "in_transit", "promised_delivery_date": "2026-09-20", "reported_eta_date": "2026-09-25", "last_event_date": "2026-09-19", "shipment_value": "100.00", "currency": "EUR", "_provenance": {"row": 2}},
+        {"shipment_id": "S-2", "shipment_status": "in_transit", "promised_delivery_date": "2026-09-29", "last_event_date": "2026-09-22", "customs_status": "held", "temperature_alert": "yes", "shipment_value": "50.00", "currency": "EUR", "_provenance": {"row": 3}}
+      ]
+    },
+    "expected_fields": {
+      "counts_by_priority.critical": 2,
+      "overdue_vs_promise": 1,
+      "reported_eta_slips": 1,
+      "temperature_alerts_reported": 1,
+      "flagged_shipment_value_by_currency.EUR": "150.00",
+      "items.0.days_overdue_vs_promise": 3,
+      "items.0.source_row.row": 2,
+      "items.1.owner": "quality_and_operations"
+    }
+  },
+  {
+    "case_id": "shipment-exceptions-refuse-invalid-tracking-threshold",
+    "operation": "shipment_exception_triage",
+    "inputs": {"as_of": "2026-09-23", "stale_after_days": 0, "records": []},
+    "expected_error": {"type": "ValueError", "contains": "stale_after_days"}
+  },
+  {
+    "case_id": "demand-plan-frozen-weekly-bias-and-wape",
+    "operation": "demand_plan_diagnostics",
+    "inputs": {"as_of": "2026-09-23", "records": [
+      {"item_id": "A", "site_id": "MAD", "unit_of_measure": "EA", "actual_basis": "demand", "period_start": "2026-09-01", "period_end": "2026-09-07", "forecast_as_of": "2026-08-31", "forecast_quantity": 12, "actual_quantity": 10},
+      {"item_id": "B", "site_id": "MAD", "unit_of_measure": "EA", "actual_basis": "demand", "period_start": "2026-09-01", "period_end": "2026-09-07", "forecast_as_of": "2026-08-31", "forecast_quantity": 5, "actual_quantity": 0}
+    ]},
+    "expected_fields": {"result.eligible_pairs": 2, "result.portfolio.absolute_error_units": 7.0, "result.portfolio.signed_bias_units": 7.0, "result.portfolio.wape": 0.7, "result.portfolio.zero_actual_periods": 1, "result.rows_excluded": 0, "gaps": []}
+  },
+  {
+    "case_id": "demand-plan-zero-actual-withholds-percentage",
+    "operation": "demand_plan_diagnostics",
+    "inputs": {"as_of": "2026-09-23", "records": [
+      {"item_id": "A", "site_id": "MAD", "unit_of_measure": "EA", "actual_basis": "demand", "period_start": "2026-09-01", "period_end": "2026-09-07", "forecast_as_of": "2026-08-31", "forecast_quantity": 5, "actual_quantity": 0}
+    ]},
+    "expected_fields": {"result.portfolio.wape": null, "result.portfolio.signed_bias_ratio": null, "result.portfolio.signed_bias_units": 5.0}
+  },
+  {
+    "case_id": "demand-plan-hindsight-forecast-excluded",
+    "operation": "demand_plan_diagnostics",
+    "inputs": {"as_of": "2026-09-23", "records": [
+      {"item_id": "A", "site_id": "MAD", "unit_of_measure": "EA", "actual_basis": "demand", "period_start": "2026-09-01", "period_end": "2026-09-07", "forecast_as_of": "2026-09-02", "forecast_quantity": 5, "actual_quantity": 10}
+    ]},
+    "expected_fields": {"result.eligible_pairs": 0, "result.rows_excluded": 1, "result.exclusion_counts.forecast_not_frozen_before_period": 1, "result.portfolio": null}
+  }
+]

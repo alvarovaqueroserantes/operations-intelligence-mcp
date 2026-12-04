@@ -1,0 +1,12 @@
+{
+  "metadata": {
+    "schema_version": "1.0",
+    "graph_kind": "global_public_evidence",
+    "revision": 0,
+    "updated_at": null,
+    "data_boundary": "public_evidence_only"
+  },
+  "nodes": [],
+  "edges": [],
+  "evidence": []
+}

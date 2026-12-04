@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.dev.vars
+.wrangler/
+work/
+dist/
+build/
+*.egg-info/
+node_modules/

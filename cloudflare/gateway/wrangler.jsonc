@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "operations-intelligence-mcp-gateway",
+  "account_id": "50967ceaa27626e345233ea952b140a1",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-22",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "vars": {
+    "CORE_TRANSPORT": "vpc",
+    "CORE_ORIGIN": "http://127.0.0.1",
+    "ACCESS_AUTHORIZATION_URL": "https://accounts.google.com/o/oauth2/v2/auth",
+    "ACCESS_TOKEN_URL": "https://oauth2.googleapis.com/token",
+    "ACCESS_JWKS_URL": "https://www.googleapis.com/oauth2/v3/certs",
+    "ACCESS_ISSUER": "https://accounts.google.com"
+  },
+  "vpc_services": [
+    {
+      "binding": "VPC_CORE",
+      "service_id": "01a0cb28-82ab-7f22-8291-9798cb2de910",
+      "remote": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "5fe3630c40e34bd0973bf73a46a9ba03"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "MCP_RATE_LIMIT",
+      "namespace_id": "9260922",
+      "simple": { "limit": 60, "period": 60 }
+    },
+    {
+      "name": "UPLOAD_RATE_LIMIT",
+      "namespace_id": "9260923",
+      "simple": { "limit": 5, "period": 60 }
+    }
+  ]
+}

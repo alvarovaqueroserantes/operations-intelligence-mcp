@@ -1,0 +1,26 @@
+{
+  "name": "operations-intelligence-mcp-gateway",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Private OAuth 2.1 gateway for the Operations Intelligence MCP core",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^0.10.3",
+    "jose": "^6.1.2"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20260922.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.1",
+    "wrangler": "^4.136.3"
+  }
+}

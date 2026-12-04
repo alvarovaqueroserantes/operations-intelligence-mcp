@@ -1,0 +1,44 @@
+services:
+  operations-intelligence-core:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      OPERATIONS_BRAIN_ENV: production
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: 8000
+      MCP_AUTH_MODE: cloudflare_oauth_gateway
+      OPERATIONS_BRAIN_ALLOWED_TENANTS: ${OPERATIONS_BRAIN_ALLOWED_TENANTS:?set_a_real_tenant_or_group_binding}
+      # Must match the Worker secret GATEWAY_CORE_SHARED_SECRET. Do not put a
+      # value in this file or commit it.
+      MCP_GATEWAY_SHARED_SECRET: ${MCP_GATEWAY_SHARED_SECRET:?set_a_random_32_byte_secret}
+      MCP_GATEWAY_CONTEXT_MAX_AGE_SECONDS: "120"
+      # Empty, non-synthetic core graph: public evidence can be added through
+      # the reviewed promotion workflow without importing customer systems.
+      OPERATIONS_BRAIN_DATA_PATH: /app/data/blank_operational_graph.json
+      OPERATIONS_BRAIN_PUBLIC_GRAPH_PATH: /app/runtime/public_evidence_graph.json
+      OPERATIONS_BRAIN_EVIDENCE_DB: /app/runtime/global_evidence.sqlite3
+      OPERATIONS_BRAIN_AUDIT_LOG: /app/runtime/audit.jsonl
+      OPERATIONS_BRAIN_WORKSPACE_ROOT: /app/runtime/workspaces
+      # Only approved curators/owners can stage or promote, with human review.
+      OPERATIONS_BRAIN_EVIDENCE_MUTATION_ENABLED: ${OPERATIONS_BRAIN_EVIDENCE_MUTATION_ENABLED:-false}
+      WTO_API_KEY: ${WTO_API_KEY:-}
+      SEC_USER_AGENT: ${SEC_USER_AGENT:-}
+    volumes:
+      - operations_brain_runtime:/app/runtime
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  # Optional: configure the public hostname and Access Application in Cloudflare.
+  # The tunnel token is a secret; never add it to .env.example or commit it.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN:?set_in_secret_store}
+    depends_on:
+      - operations-intelligence-core
+    restart: unless-stopped
+
+volumes:
+  operations_brain_runtime:

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "s3-operational-evidence-graph"
+version = "0.2.0"
+description = "Auditable public-evidence graph and deterministic supply-chain MCP tools"
+requires-python = ">=3.10"
+dependencies = ["pydantic>=2.7"]
+
+[project.optional-dependencies]
+mcp = ["mcp[cli]>=2.0.0"]
+workspace = ["openpyxl>=3.1", "pypdf>=4.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.uv]
+build-constraint-dependencies = [
+    "setuptools==84.0.0",
+]

@@ -1,0 +1,97 @@
+[
+  {
+    "case_id": "two-suppliers-one-reviewed-identity-is-insufficient",
+    "question": "Find an alternative supplier",
+    "context": {
+      "entity_keys": ["lei:FIRST", "lei:SECOND"],
+      "supplier_name": "First and Second",
+      "quality_requirements": "documented",
+      "certifications": "documented",
+      "minimum_annual_capacity": 100
+    },
+    "reviewed_candidates": [
+      {
+        "entity_key": "lei:FIRST",
+        "entity_type": "legal_entity",
+        "name": "First",
+        "source_id": "gleif",
+        "attributes": {"lei": "FIRST"},
+        "confidence": 0.9
+      }
+    ],
+    "expected_fields": {
+      "source_coverage.source_status.0.status": "partially_reviewed",
+      "source_coverage.source_status.0.missing_entity_keys": ["lei:SECOND"],
+      "decision_brief.status": "needs_evidence"
+    }
+  },
+  {
+    "case_id": "two-suppliers-both-reviewed-identities-still-need-human-decision",
+    "question": "Find an alternative supplier",
+    "context": {
+      "entity_keys": ["lei:FIRST", "lei:SECOND"],
+      "supplier_name": "First and Second",
+      "quality_requirements": "documented",
+      "certifications": "documented",
+      "minimum_annual_capacity": 100
+    },
+    "reviewed_candidates": [
+      {
+        "entity_key": "lei:FIRST",
+        "entity_type": "legal_entity",
+        "name": "First",
+        "source_id": "gleif",
+        "attributes": {"lei": "FIRST"},
+        "confidence": 0.9
+      },
+      {
+        "entity_key": "lei:SECOND",
+        "entity_type": "legal_entity",
+        "name": "Second",
+        "source_id": "gleif",
+        "attributes": {"lei": "SECOND"},
+        "confidence": 0.9
+      }
+    ],
+    "expected_fields": {
+      "source_coverage.source_status.0.status": "reviewed_fresh",
+      "source_coverage.source_status.0.missing_entity_keys": [],
+      "decision_brief.status": "human_review_required"
+    }
+  },
+  {
+    "case_id": "current-record-contradiction-blocks-otherwise-covered-identity",
+    "question": "Find an alternative supplier",
+    "context": {
+      "entity_keys": ["lei:CONFLICT"],
+      "supplier_name": "Conflict",
+      "quality_requirements": "documented",
+      "certifications": "documented",
+      "minimum_annual_capacity": 100
+    },
+    "reviewed_candidates": [
+      {
+        "entity_key": "lei:CONFLICT",
+        "entity_type": "legal_entity",
+        "name": "Conflict",
+        "source_id": "gleif",
+        "attributes": {"country": "VN"},
+        "confidence": 0.9
+      },
+      {
+        "entity_key": "lei:CONFLICT",
+        "entity_type": "legal_entity",
+        "name": "Conflict",
+        "source_id": "gleif",
+        "attributes": {"country": "CN"},
+        "confidence": 0.9
+      }
+    ],
+    "expected_fields": {
+      "source_coverage.source_status.0.status": "reviewed_fresh",
+      "reconciliation.conflicts": 1,
+      "decision_brief.status": "needs_evidence",
+      "decision_brief.facts": []
+    }
+  }
+]

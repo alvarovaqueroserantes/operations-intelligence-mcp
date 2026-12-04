@@ -1,0 +1,102 @@
+[
+  {
+    "case_id": "china-countryb-cost",
+    "question": "Should we compare China and Country B landed cost for this category?",
+    "expected_intents": ["sourcing_and_footprint", "landed_cost"],
+    "expected_sources": ["un_comtrade", "wits_wto", "unctad"],
+    "expected_methods": ["landed_cost_scenario", "sensitivity_analysis"]
+  },
+  {
+    "case_id": "supplier-risk",
+    "question": "Which alternative supplier could reduce disruption risk?",
+    "expected_intents": ["network_risk", "supplier_discovery"],
+    "expected_sources": ["gleif", "sec_edgar"],
+    "forbidden_sources": ["unctad"],
+    "expected_methods": ["graph_path_analysis", "alternative_shortlist"]
+  },
+  {
+    "case_id": "general",
+    "question": "Prepare a fact-based operations brief.",
+    "expected_intents": ["general_operational_research"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["evidence_classification", "human_review_gate"]
+  },
+  {
+    "case_id": "inventory-reorder",
+    "question": "Calculate inventory safety stock and a reorder point from daily demand.",
+    "expected_intents": ["inventory_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["abc_xyz_classification", "reorder_point_scenario"]
+  },
+  {
+    "case_id": "spanish-inventory",
+    "question": "Necesitamos revisar el stock y la demanda para evitar roturas.",
+    "expected_intents": ["inventory_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["stockout_guardrail"]
+  },
+  {
+    "case_id": "po-exceptions",
+    "question": "Which purchase orders need follow-up before the delivery date?",
+    "expected_intents": ["order_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["purchase_order_exception_triage", "milestone_follow_up"]
+  },
+  {
+    "case_id": "spanish-po-exceptions",
+    "question": "Prioriza los pedidos retrasados y los pedidos sin fecha comprometida.",
+    "expected_intents": ["order_management", "incident_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["purchase_order_exception_triage", "incident_playbook"]
+  },
+  {
+    "case_id": "3pl-scorecard",
+    "question": "Build a 3PL OTIF and warehouse picking performance scorecard.",
+    "expected_intents": ["3pl_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["otif_scorecard", "inventory_accuracy_reconciliation"]
+  },
+  {
+    "case_id": "customs-scenario",
+    "question": "Prepare an import customs and Incoterm tariff scenario for Spain.",
+    "expected_intents": ["trade_compliance"],
+    "expected_sources": ["wto_timeseries", "wits_wto", "eurostat"],
+    "expected_methods": ["document_checklist", "tariff_scenario"]
+  },
+  {
+    "case_id": "temperature-excursion",
+    "question": "Create an incident playbook for a temperature excursion during a shipment.",
+    "expected_intents": ["incident_management", "order_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["incident_playbook", "root_cause_record"]
+  },
+  {
+    "case_id": "hybrid-sourcing-risk",
+    "question": "Assess China+1 hybrid sourcing risk, port disruption and freight cost.",
+    "expected_intents": ["sourcing_and_footprint", "network_risk", "landed_cost"],
+    "expected_sources": ["unctad", "eurostat"],
+    "expected_methods": ["country_route_comparison", "disruption_propagation", "sensitivity_analysis"]
+  },
+  {
+    "case_id": "supplier-customs",
+    "question": "Find an alternative proveedor for import and export compliance.",
+    "expected_intents": ["supplier_discovery", "trade_compliance"],
+    "expected_sources": ["sec_edgar", "wto_timeseries"],
+    "expected_methods": ["entity_resolution", "hs_classification_human_validation"]
+  },
+  {
+    "case_id": "spanish-shipment-follow-up",
+    "question": "¿Qué envíos en tránsito tienen tracking antiguo, ETA posterior a la entrega comprometida o alerta de temperatura?",
+    "expected_intents": ["shipment_visibility", "order_management", "incident_management"],
+    "expected_sources": [],
+    "forbidden_sources": ["gleif", "un_comtrade", "wits_wto"],
+    "expected_methods": ["shipment_exception_triage", "quality_escalation_guardrail"]
+  }
+]

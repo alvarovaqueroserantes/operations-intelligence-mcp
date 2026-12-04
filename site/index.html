@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1c2c">
+  <meta name="description" content="Operations Intelligence añade a Claude herramientas de supply chain para priorizar seguimientos, revisar datos y comparar escenarios con trazabilidad.">
+  <title>Operations Intelligence — Supply Chain con trazabilidad</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%230b1c2c'/%3E%3Cpath d='M12 31h10V17h14M22 31h14' fill='none' stroke='%2354ddc5' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='31' r='3' fill='%23f0c66e'/%3E%3Ccircle cx='22' cy='17' r='3' fill='%2354ddc5'/%3E%3Ccircle cx='36' cy='17' r='3' fill='%2354ddc5'/%3E%3Ccircle cx='36' cy='31' r='3' fill='%23f0c66e'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #12283c;
+      --ink-2: #314a5f;
+      --muted: #536b7e;
+      --paper: #f5f8fa;
+      --white: #ffffff;
+      --navy: #0b1c2c;
+      --navy-2: #132d42;
+      --line: #d6e1e8;
+      --teal: #087a73;
+      --teal-bright: #54ddc5;
+      --teal-soft: #e4f5f1;
+      --amber: #9a6313;
+      --amber-soft: #fff3d9;
+      --blue-soft: #e8f0f7;
+      --shadow: 0 16px 44px rgba(11, 28, 44, .09);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.62; }
+    a { color: inherit; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #e1aa38; outline-offset: 4px; border-radius: 4px; }
+    .skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: .7rem 1rem; background: var(--white); color: var(--ink); }
+    .skip-link:focus { top: 1rem; }
+    .shell { width: min(1160px, calc(100% - 3rem)); margin-inline: auto; }
+    .topbar { background: var(--navy); color: #f5fbff; border-bottom: 1px solid rgba(255,255,255,.11); }
+    .topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; min-height: 76px; }
+    .brand { display: inline-flex; align-items: center; gap: .75rem; text-decoration: none; font-weight: 760; letter-spacing: -.025em; }
+    .brand svg { width: 36px; height: 36px; flex: none; }
+    .brand-name { font-size: 1rem; }
+    .brand-sub { display: block; color: #a9c0d0; font-size: .76rem; font-weight: 500; letter-spacing: .07em; text-transform: uppercase; }
+    nav { display: flex; align-items: center; gap: 1.5rem; }
+    nav a { color: #d5e2ec; font-size: .9rem; text-decoration: none; }
+    nav a:hover { color: var(--teal-bright); }
+    .nav-cta { border: 1px solid rgba(84,221,197,.62); border-radius: 999px; padding: .55rem .9rem; color: var(--teal-bright); }
+    main { overflow: clip; }
+    .hero { position: relative; isolation: isolate; background: var(--navy); color: white; padding: clamp(4rem, 8vw, 7.4rem) 0 5rem; }
+    .hero::after { content: ""; position: absolute; z-index: -1; width: 50vw; height: 50vw; max-width: 740px; max-height: 740px; right: -13vw; top: -31vw; border: 1px solid rgba(84,221,197,.15); border-radius: 50%; box-shadow: 0 0 0 42px rgba(84,221,197,.025), 0 0 0 100px rgba(84,221,197,.02); }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(320px, .87fr); align-items: center; gap: clamp(2.5rem, 6vw, 5.5rem); }
+    .eyebrow { display: inline-flex; align-items: center; gap: .55rem; color: var(--teal-bright); font-size: .82rem; font-weight: 720; letter-spacing: .11em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 25px; height: 2px; background: currentColor; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 760px; margin: 1.1rem 0 1.25rem; font-size: clamp(2.65rem, 5.8vw, 5rem); line-height: 1.02; letter-spacing: -.055em; }
+    h1 em { color: var(--teal-bright); font-style: normal; }
+    .hero-copy { max-width: 640px; color: #c4d4df; font-size: clamp(1.05rem, 1.45vw, 1.22rem); line-height: 1.65; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 2rem; }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: .55rem; border: 1px solid transparent; border-radius: 8px; padding: .7rem 1rem; font-size: .96rem; font-weight: 720; text-decoration: none; transition: transform .16s ease, background .16s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { background: var(--teal-bright); color: var(--navy); }
+    .button-secondary { border-color: #62788a; color: white; }
+    .hero-note { display: flex; align-items: center; gap: .55rem; margin-top: 1.2rem; color: #a9c0d0; font-size: .84rem; }
+    .status-pip { width: 8px; height: 8px; border-radius: 50%; background: #edbd55; box-shadow: 0 0 0 4px rgba(237,189,85,.12); }
+    .brief { position: relative; border: 1px solid rgba(206,226,237,.2); border-radius: 16px; padding: 1.25rem; background: linear-gradient(145deg, rgba(255,255,255,.1), rgba(255,255,255,.035)); box-shadow: 0 28px 80px rgba(0,0,0,.22); backdrop-filter: blur(8px); }
+    .brief-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(206,226,237,.16); }
+    .brief-title { margin: 0; font-size: .85rem; font-weight: 720; letter-spacing: .04em; }
+    .sample-label { color: #c2d2dd; font-size: .76rem; }
+    .brief-status { display: inline-block; margin: 1.15rem 0 .6rem; border-radius: 4px; padding: .25rem .48rem; background: rgba(237,189,85,.14); color: #ffd982; font-size: .72rem; font-weight: 780; letter-spacing: .09em; }
+    .brief h2 { margin-bottom: .4rem; font-size: 1.34rem; line-height: 1.25; letter-spacing: -.025em; }
+    .brief-intro { margin-bottom: 1rem; color: #c5d6e2; font-size: .89rem; }
+    .math-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border: 1px solid rgba(84,221,197,.25); border-radius: 8px; padding: .85rem; background: rgba(11,28,44,.35); }
+    .math-row span { color: #c6d7e1; font-size: .86rem; }
+    .math-row strong { color: var(--teal-bright); font-size: 1.16rem; white-space: nowrap; }
+    .unknowns { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: .75rem; }
+    .unknown { border-radius: 7px; padding: .65rem .75rem; background: rgba(255,255,255,.075); color: #c7d5df; font-size: .81rem; }
+    .unknown b { display: block; color: #fff; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+    .brief-foot { margin: 1rem 0 0; color: #afc1ce; font-size: .75rem; }
+    .section { padding: clamp(4rem, 7vw, 6rem) 0; }
+    .section-white { background: white; }
+    .section-dark { background: var(--navy-2); color: white; }
+    .section-head { max-width: 760px; margin-bottom: 2rem; }
+    .section-kicker { margin-bottom: .6rem; color: var(--teal); font-size: .78rem; font-weight: 760; letter-spacing: .12em; text-transform: uppercase; }
+    .section-dark .section-kicker { color: var(--teal-bright); }
+    h2.section-title { margin-bottom: .8rem; font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.1; letter-spacing: -.045em; }
+    .section-lede { max-width: 740px; margin-bottom: 0; color: var(--muted); font-size: 1.08rem; }
+    .section-dark .section-lede { color: #c2d2df; }
+    .compare-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .compare-card { min-height: 235px; border: 1px solid var(--line); border-radius: 12px; padding: 1.35rem; background: white; }
+    .compare-card.is-focus { border-color: #54bbaa; background: var(--teal-soft); box-shadow: var(--shadow); }
+    .compare-card .overline { margin-bottom: .8rem; color: var(--muted); font-size: .76rem; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; }
+    .compare-card h3 { margin-bottom: .7rem; font-size: 1.18rem; line-height: 1.28; }
+    .compare-card p { margin-bottom: 0; color: var(--ink-2); font-size: .96rem; }
+    .plain-truth { display: flex; align-items: flex-start; gap: .8rem; margin-top: 1.15rem; border-left: 3px solid var(--teal); padding: .8rem 1rem; color: var(--ink-2); background: #f0f6f6; }
+    .plain-truth strong { flex: none; color: var(--teal); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 2.5rem; }
+    .step { position: relative; padding: 0 1.25rem 0 0; }
+    .step:not(:last-child)::after { content: ""; position: absolute; top: 19px; left: 44px; width: calc(100% - 52px); height: 1px; background: #5d778a; }
+    .step-num { position: relative; z-index: 1; display: grid; width: 40px; height: 40px; place-items: center; border: 1px solid var(--teal-bright); border-radius: 50%; background: var(--navy-2); color: var(--teal-bright); font-weight: 760; }
+    .step h3 { margin: 1rem 0 .45rem; font-size: 1.08rem; }
+    .step p { max-width: 245px; margin-bottom: 0; color: #c1d1dc; font-size: .92rem; }
+    .flow-note { margin-top: 2rem; border: 1px solid rgba(84,221,197,.28); border-radius: 10px; padding: 1rem 1.1rem; background: rgba(84,221,197,.06); color: #d2e2ea; font-size: .91rem; }
+    .cap-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .cap-card { display: flex; flex-direction: column; min-height: 235px; border: 1px solid var(--line); border-radius: 12px; padding: 1.3rem; background: white; }
+    .cap-index { display: inline-grid; width: 34px; height: 34px; place-items: center; margin-bottom: 1rem; border-radius: 8px; background: var(--blue-soft); color: var(--navy-2); font-size: .82rem; font-weight: 780; }
+    .cap-card h3 { margin-bottom: .55rem; font-size: 1.08rem; }
+    .cap-card p { margin-bottom: 1rem; color: var(--ink-2); font-size: .94rem; }
+    .cap-tag { align-self: flex-start; margin-top: auto; border-radius: 999px; padding: .27rem .6rem; background: #edf3f6; color: #3d596d; font-size: .75rem; font-weight: 680; }
+    .cap-tag.is-live { background: var(--teal-soft); color: #075d56; }
+    .metrics-grid { display: grid; grid-template-columns: .92fr 1.08fr; align-items: start; gap: 3rem; }
+    .metric-list { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .metric { border: 1px solid var(--line); border-radius: 10px; padding: 1rem; background: white; }
+    .metric b { display: block; margin-bottom: .25rem; font-size: 1.25rem; line-height: 1.2; letter-spacing: -.03em; }
+    .metric span { color: var(--muted); font-size: .84rem; }
+    .measure-note { margin-top: 1rem; color: var(--muted); font-size: .85rem; }
+    .evidence-grid { display: grid; grid-template-columns: .92fr 1.08fr; gap: 3rem; align-items: center; }
+    .evidence-steps { display: grid; gap: .65rem; }
+    .evidence-item { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: .85rem; border: 1px solid var(--line); border-radius: 9px; padding: .75rem .9rem; background: white; }
+    .evidence-item .num { color: var(--teal); font-size: .8rem; font-weight: 800; }
+    .evidence-item strong { display: block; font-size: .94rem; }
+    .evidence-item small { display: block; color: var(--muted); font-size: .8rem; }
+    .arrow-down { padding-left: 1.95rem; color: var(--teal); line-height: 1; }
+    .evidence-state { border-radius: 12px; padding: 1.4rem; background: var(--navy); color: white; }
+    .evidence-state .state-label { color: var(--teal-bright); font-size: .76rem; font-weight: 760; letter-spacing: .1em; text-transform: uppercase; }
+    .evidence-state h3 { margin: .5rem 0 .7rem; font-size: 1.3rem; }
+    .evidence-state p { margin-bottom: .75rem; color: #cad8e2; font-size: .93rem; }
+    .evidence-state p:last-child { margin-bottom: 0; }
+    .maturity { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .maturity-card { border-top: 3px solid var(--teal); border-radius: 0 0 10px 10px; padding: 1.2rem; background: white; box-shadow: 0 8px 24px rgba(11,28,44,.045); }
+    .maturity-card.is-pilot { border-color: #d59b2d; }
+    .maturity-card.is-next { border-color: #73869a; }
+    .maturity-card .stage { margin-bottom: .45rem; color: var(--muted); font-size: .74rem; font-weight: 780; letter-spacing: .09em; text-transform: uppercase; }
+    .maturity-card h3 { margin-bottom: .55rem; font-size: 1.05rem; }
+    .maturity-card p { margin-bottom: 0; color: var(--ink-2); font-size: .9rem; }
+    .privacy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; }
+    .privacy-item { display: flex; align-items: flex-start; gap: .75rem; border: 1px solid rgba(206,226,237,.18); border-radius: 9px; padding: .9rem; background: rgba(255,255,255,.045); }
+    .privacy-item .mark { flex: none; color: var(--teal-bright); font-weight: 800; }
+    .privacy-item p { margin: 0; color: #d0dfe8; font-size: .91rem; }
+    .faq { display: grid; gap: .65rem; margin-top: 1.5rem; }
+    details { border: 1px solid rgba(206,226,237,.18); border-radius: 9px; padding: .9rem 1rem; background: rgba(255,255,255,.04); }
+    summary { cursor: pointer; font-weight: 700; }
+    details p { margin: .7rem 0 0; color: #c6d6e0; font-size: .92rem; }
+    .closing { background: var(--teal-soft); padding: 3.3rem 0; }
+    .closing-inner { display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+    .closing h2 { max-width: 650px; margin-bottom: .5rem; font-size: clamp(10.5609rem, 3.3vw, 2.65rem); line-height: 1.13; letter-spacing: -.04em; }
+    .closing p { max-width: 650px; margin-bottom: 0; color: var(--ink-2); }
+    .closing-mark { flex: none; display: grid; width: 82px; height: 82px; place-items: center; border-radius: 22px; background: var(--navy); color: var(--teal-bright); }
+    .closing-mark svg { width: 44px; height: 44px; }
+    footer { padding: 1.35rem 0; background: var(--navy); color: #c1d1dc; font-size: .82rem; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 1.5rem; }
+    .footer-inner p { max-width: 750px; margin: 0; }
+    .footer-name { flex: none; color: white; font-weight: 720; }
+    @media (max-width: 900px) {
+      .hero-grid, .metrics-grid, .evidence-grid { grid-template-columns: 1fr; }
+      .hero-grid { gap: 2.5rem; }
+      .brief { max-width: 620px; }
+      .compare-grid, .cap-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, 1fr); gap: 2rem 1rem; }
+      .step:nth-child(2)::after { display: none; }
+      .evidence-grid { gap: 1.6rem; }
+    }
+    @media (max-width: 620px) {
+      .shell { width: min(100% - 2rem, 520px); }
+      .topbar-inner { min-height: 68px; gap: .8rem; }
+      .brand { gap: .55rem; }
+      .brand svg { width: 32px; height: 32px; }
+      .brand-name { font-size: .9rem; }
+      .brand-sub { font-size: .66rem; }
+      nav { gap: .8rem; }
+      nav a:not(.nav-cta) { display: none; }
+      .nav-cta { padding: .45rem .68rem; font-size: .82rem; }
+      .hero { padding: 4rem 0 3.5rem; }
+      h1 { font-size: clamp(2.55rem, 13vw, 4rem); }
+      .hero-copy { font-size: 1.02rem; }
+      .brief { padding: 1rem; }
+      .section { padding: 3.6rem 0; }
+      .compare-grid, .cap-grid, .maturity, .privacy-grid, .metric-list { grid-template-columns: 1fr; }
+      .compare-card, .cap-card { min-height: auto; }
+      .steps { grid-template-columns: 1fr; gap: 1.5rem; }
+      .step { display: grid; grid-template-columns: 42px 1fr; column-gap: .8rem; padding: 0; }
+      .step::after { display: none !important; }
+      .step-num { grid-row: span 2; }
+      .step h3 { margin: .1rem 0 .25rem; }
+      .step p { max-width: none; }
+      .closing-inner, .footer-inner { align-items: flex-start; flex-direction: column; }
+      .closing-mark { width: 60px; height: 60px; border-radius: 16px; }
+      .closing-mark svg { width: 34px; height: 34px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#inicio" aria-label="Operations Intelligence, inicio">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#17344c"/><path d="M12 31h10V17h14M22 31h14" fill="none" stroke="#54ddc5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="31" r="3" fill="#f0c66e"/><circle cx="22" cy="17" r="3" fill="#54ddc5"/><circle cx="36" cy="17" r="3" fill="#54ddc5"/><circle cx="36" cy="31" r="3" fill="#f0c66e"/></svg>
+        <span><span class="brand-name">Operations Intelligence</span><span class="brand-sub">Supply Chain Decision Support</span></span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#modelo">Cómo funciona</a>
+        <a href="#capacidades">Capacidades</a>
+        <a href="#medicion">Valor medible</a>
+        <a class="nav-cta" href="#estado">Estado real</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="shell hero-grid">
+        <div>
+          <span class="eyebrow">Un conector privado para Claude</span>
+          <h1 id="hero-title">Del dato operativo a la <em>siguiente acción clara.</em></h1>
+          <p class="hero-copy">Operations Intelligence añade cálculos y flujos especializados de supply chain a una conversación con Claude. Ayuda a priorizar pedidos, stock e incidencias, a mostrar qué falta comprobar y a dejar visible de dónde sale cada resultado.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#modelo">Ver cómo funciona <span aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" href="#capacidades">Explorar capacidades</a>
+          </div>
+          <p class="hero-note"><span class="status-pip" aria-hidden="true"></span> Prototipo privado · demostración actual con datos sintéticos</p>
+        </div>
+        <aside class="brief" aria-label="Ejemplo sintético de un resultado">
+          <div class="brief-top"><p class="brief-title">BRIEF OPERATIVO</p><span class="sample-label">Ejemplo sintético</span></div>
+          <span class="brief-status">FALTA EVIDENCIA</span>
+          <h2>Coste puesto en destino</h2>
+          <p class="brief-intro">El subtotal conocido se calcula. No se rellenan los costes que no se han facilitado.</p>
+          <div class="math-row"><span>2 unidades × 10 EUR</span><strong>20 EUR</strong></div>
+          <div class="unknowns"><div class="unknown"><b>Por confirmar</b>Transporte</div><div class="unknown"><b>Por confirmar</b>Arancel</div></div>
+          <p class="brief-foot">20 EUR es el subtotal de compra, no una cotización ni el coste total final.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-white" aria-labelledby="difference-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-kicker">Un complemento, no otra plataforma de registro</p>
+          <h2 class="section-title" id="difference-title">Más método dentro de la conversación. Sin quitarle el control a operaciones.</h2>
+          <p class="section-lede">La propuesta no es afirmar que “la IA de supply chain” no exista. Es conectar un asistente general con pequeñas herramientas de cálculo, evidencia y seguimiento que se puedan revisar.</p>
+        </div>
+        <div class="compare-grid">
+          <article class="compare-card">
+            <p class="overline">Conversación general</p>
+            <h3>Flexible para preguntar y redactar</h3>
+            <p>Puede resumir y explorar ideas. Si no se estructura la tarea, los supuestos y los datos de origen pueden quedar mezclados en la respuesta.</p>
+          </article>
+          <article class="compare-card is-focus">
+            <p class="overline">Operations Intelligence</p>
+            <h3>Herramientas de operaciones en Claude</h3>
+            <p>Añade cálculos repetibles, formatos de trabajo, trazabilidad de filas y señales explícitas de información faltante, manteniendo la revisión humana.</p>
+          </article>
+          <article class="compare-card">
+            <p class="overline">ERP, BI, WMS, TMS</p>
+            <h3>Los sistemas y paneles de la empresa</h3>
+            <p>Siguen siendo los registros operativos y analíticos autorizados. Este prototipo no los sustituye ni escribe en ellos.</p>
+          </article>
+        </div>
+        <div class="plain-truth"><strong>La diferencia defendible</strong><span>Un flujo de trabajo que deja claro qué se sabe, qué se calculó, qué falta y qué debería revisar una persona. Su impacto todavía debe medirse con profesionales y datos autorizados.</span></div>
+      </div>
+    </section>
+
+    <section class="section section-dark" id="modelo" aria-labelledby="model-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-kicker">Así se convierte una pregunta en un brief</p>
+          <h2 class="section-title" id="model-title">La IA conversa. Las reglas calculan. La especialista decide.</h2>
+          <p class="section-lede">El conector no es una segunda conversación autónoma: da a Claude herramientas especializadas y un resultado más comprobable.</p>
+        </div>
+        <div class="steps" aria-label="Flujo de análisis en cuatro pasos">
+          <article class="step"><span class="step-num">01</span><h3>Pregunta real</h3><p>“¿Qué pedidos debería seguir hoy y por qué?”</p></article>
+          <article class="step"><span class="step-num">02</span><h3>Datos y alcance</h3><p>Se usan valores aportados, fuentes públicas o un archivo expresamente autorizado.</p></article>
+          <article class="step"><span class="step-num">03</span><h3>Reglas trazables</h3><p>El cálculo separa inputs, supuestos, fuentes y huecos; no escribe en los sistemas.</p></article>
+          <article class="step"><span class="step-num">04</span><h3>Brief revisable</h3><p>Una cola de acciones y preguntas para validar, con datos de origen cuando existen.</p></article>
+        </div>
+        <p class="flow-note"><strong>Lo importante:</strong> si faltan fechas, unidades, mapeos o una fuente suficiente, el resultado debe pedir evidencia antes que fingir certeza. La prioridad sugerida no sustituye la decisión de quien lleva la operación.</p>
+      </div>
+    </section>
+
+    <section class="section" id="capacidades" aria-labelledby="cap-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-kicker">Un MVP orientado al trabajo diario</p>
+          <h2 class="section-title" id="cap-title">Menos consolidación manual. Más foco en las excepciones.</h2>
+          <p class="section-lede">Las herramientas actuales cubren cálculos y flujos deterministas. Los resultados con archivos dependen de que existan datos autorizados, comparables y correctamente mapeados.</p>
+        </div>
+        <div class="cap-grid">
+          <article class="cap-card"><span class="cap-index">01</span><h3>Pedidos e inventario</h3><p>Ordena POs para revisar y estima exposición antes de una recepción prometida a partir del stock y la demanda facilitados.</p><span class="cap-tag is-live">Flujo implementado · requiere datos</span></article>
+          <article class="cap-card"><span class="cap-index">02</span><h3>Envíos e incidencias</h3><p>Señala compromisos vencidos, retrasos comunicados, retenciones aduaneras y señales térmicas que requieren seguimiento.</p><span class="cap-tag is-live">Flujo implementado · no predice ETA</span></article>
+          <article class="cap-card"><span class="cap-index">03</span><h3>Servicio 3PL</h3><p>Resume OTIF, precisión de inventario e incidencias para preparar preguntas concretas al operador.</p><span class="cap-tag">Requiere datos y revisión humana</span></article>
+          <article class="cap-card"><span class="cap-index">04</span><h3>Coste de compra y sourcing</h3><p>Compara escenarios y sensibilidad con los componentes aportados; marca transporte, aranceles u otros importes ausentes.</p><span class="cap-tag is-live">Cálculo determinista · no cotización</span></article>
+          <article class="cap-card"><span class="cap-index">05</span><h3>Plan frente a resultado</h3><p>Compara una previsión declarada como congelada antes del periodo con el dato observado, y muestra sesgo, error y exclusiones.</p><span class="cap-tag">Diagnóstico · no hace forecasting</span></article>
+          <article class="cap-card"><span class="cap-index">06</span><h3>Evidencia pública</h3><p>Las citas o consultas de fuentes permitidas pueden entrar en revisión con su procedencia; la aprobación nunca es automática.</p><span class="cap-tag">Cobertura actual muy limitada</span></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="medicion" aria-labelledby="measurement-title">
+      <div class="shell metrics-grid">
+        <div>
+          <p class="section-kicker">Valor que se debe demostrar</p>
+          <h2 class="section-title" id="measurement-title">No medimos cuántas respuestas genera. Medimos si ayuda al trabajo.</h2>
+          <p class="section-lede">En un piloto, compararíamos el mismo conjunto de casos con y sin la herramienta, y haríamos que operaciones revise los resultados.</p>
+        </div>
+        <div>
+          <div class="metric-list">
+            <div class="metric"><b>Tiempo</b><span>Minutos hasta preparar la cola diaria de seguimiento.</span></div>
+            <div class="metric"><b>Calidad</b><span>Alertas correctas, errores y excepciones importantes omitidas.</span></div>
+            <div class="metric"><b>Trazabilidad</b><span>Resultados con fila, fecha, fuente y supuesto comprobables.</span></div>
+            <div class="metric"><b>Adopción</b><span>Sugerencias aceptadas, corregidas o rechazadas por la especialista.</span></div>
+          </div>
+          <p class="measure-note">No hay todavía ahorros, precisión ni mejora de servicio medidos en una empresa. Son métricas para validar, no resultados anunciados.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="evidence-title">
+      <div class="shell evidence-grid">
+        <div>
+          <p class="section-kicker">Una capa de evidencia, no una caja negra</p>
+          <h2 class="section-title" id="evidence-title">Las fuentes se guardan como candidatas. Una persona las revisa.</h2>
+          <p class="section-lede">Claude puede usar su propia búsqueda web. Si se quiere conservar una cita, hay que pasarla explícitamente al conector: éste no ve por sí mismo las búsquedas de Claude ni rastrea cualquier URL.</p>
+        </div>
+        <div class="evidence-steps" aria-label="Ciclo de revisión de evidencia pública">
+          <div class="evidence-item"><span class="num">01</span><span><strong>Encontrar</strong><small>Una fuente pública o una cita aportada de forma explícita.</small></span></div>
+          <div class="arrow-down" aria-hidden="true">↓</div>
+          <div class="evidence-item"><span class="num">02</span><span><strong>Preparar candidato</strong><small>URL, fecha, extracto y afirmación asociada.</small></span></div>
+          <div class="arrow-down" aria-hidden="true">↓</div>
+          <div class="evidence-item"><span class="num">03</span><span><strong>Revisar y decidir</strong><small>Comprobar soporte, fecha, conflicto y calidad.</small></span></div>
+          <div class="arrow-down" aria-hidden="true">↓</div>
+          <div class="evidence-item"><span class="num">04</span><span><strong>Actualizar el grafo</strong><small>Solo tras aprobación humana y manteniendo el linaje.</small></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="estado" aria-labelledby="state-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-kicker">Estado del producto · 23 septiembre 2026</p>
+          <h2 class="section-title" id="state-title">Prototipo funcional, todavía no implantado en una empresa.</h2>
+          <p class="section-lede">La infraestructura privada y los cálculos sintéticos se han comprobado. El valor operativo, la conexión completa de Claude y la experiencia con datos empresariales aún necesitan validación.</p>
+        </div>
+        <div class="maturity">
+          <article class="maturity-card"><p class="stage">Disponible para demo</p><h3>Cálculos y flujos del MVP</h3><p>Claude puede invocar herramientas de sourcing, coste, inventario, pedidos, envíos, 3PL y diagnóstico de previsión cuando su sesión tiene los permisos necesarios.</p></article>
+          <article class="maturity-card is-pilot"><p class="stage">Solo con permiso y cuidado</p><h3>Archivos operativos</h3><p>Existe un canal privado de carga CSV/XLSX efímero. Aún no hay ficheros de empresa conectados ni un piloto corporativo validado.</p></article>
+          <article class="maturity-card is-next"><p class="stage">Siguiente trabajo</p><h3>Medición y producto</h3><p>Confirmar las herramientas visibles en Claude, poblar la evidencia con revisión, validar 30–50 casos de operaciones y completar un dashboard conectado.</p></article>
+        </div>
+        <div class="plain-truth"><strong>Estado del grafo público</strong><span>En la instancia comprobada no había nodos ni relaciones aprobados. Por ahora debe entenderse como una estructura y un flujo de revisión en construcción, no como una gran base de conocimiento lista para decidir.</span></div>
+      </div>
+    </section>
+
+    <section class="section section-dark" aria-labelledby="privacy-title">
+      <div class="shell">
+        <div class="section-head">
+          <p class="section-kicker">Privacidad y límites por diseño</p>
+          <h2 class="section-title" id="privacy-title">Asistencia para revisar. No automatización sin supervisión.</h2>
+          <p class="section-lede">El primer uso busca ahorrar pasos de consolidación sin abrir acceso indiscriminado a sistemas o información de una empresa.</p>
+        </div>
+        <div class="privacy-grid">
+          <div class="privacy-item"><span class="mark" aria-hidden="true">✓</span><p>La landing es informativa; no conecta con el MCP, no tiene analítica de seguimiento ni recibe archivos.</p></div>
+          <div class="privacy-item"><span class="mark" aria-hidden="true">✓</span><p>Los datos operativos se mantienen separados de la evidencia pública y no se usan para alimentar el grafo global.</p></div>
+          <div class="privacy-item"><span class="mark" aria-hidden="true">✓</span><p>El conector no escribe pedidos ni stock en ERP/WMS/TMS y no envía mensajes a proveedores.</p></div>
+          <div class="privacy-item"><span class="mark" aria-hidden="true">!</span><p>Los archivos cargados al piloto son temporales en memoria, hasta 24 horas; no es almacenamiento corporativo permanente.</p></div>
+          <div class="privacy-item"><span class="mark" aria-hidden="true">!</span><p>No subas información empresarial sin autorización formal. Una conexión Claude habilitada no equivale a permiso de tu empleador.</p></div>
+          <div class="privacy-item"><span class="mark" aria-hidden="true">!</span><p>En pharma, no decide QA/GDP, libera lotes ni interpreta excursiones de temperatura. Esos controles siguen en manos de responsables cualificados.</p></div>
+        </div>
+        <div class="faq">
+          <details><summary>¿Operations Intelligence se conecta al ERP de mi empresa?</summary><p>No en este MVP. Puede analizar datos proporcionados de forma expresa y autorizada; no accede a la base de datos del cliente ni modifica sus sistemas.</p></details>
+          <details><summary>¿Claude entrega automáticamente sus búsquedas web al grafo?</summary><p>No. La cita debe enviarse expresamente al conector, queda como candidata no verificada y requiere que una persona revise y apruebe su uso.</p></details>
+          <details><summary>¿Ya se han demostrado ahorros o mejores decisiones?</summary><p>No todavía. El sistema ha pasado pruebas técnicas y sintéticas; el efecto sobre tiempo, calidad y servicio debe medirse en un piloto autorizado.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <div class="shell closing-inner">
+        <div><p class="section-kicker">Operations Intelligence</p><h2 id="closing-title">Más criterio operativo por cada hora de análisis.</h2><p>La profesional de operaciones sigue llevando la decisión. El prototipo intenta quitar fricción de las tareas de cruce, cálculo y preparación del seguimiento.</p></div>
+        <div class="closing-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M9 33h11V17h19M20 33h19" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="33" r="3.5" fill="#f0c66e"/><circle cx="20" cy="17" r="3.5" fill="currentColor"/><circle cx="39" cy="17" r="3.5" fill="currentColor"/><circle cx="39" cy="33" r="3.5" fill="#f0c66e"/></svg></div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell footer-inner"><p>Prototipo privado de apoyo a decisiones. No sustituye los sistemas de registro, la revisión humana ni los controles de calidad, seguridad o regulación de una empresa. La página no tiene acceso al conector.</p><span class="footer-name">Operations Intelligence · 2026</span></div></footer>
+</body>
+</html>
